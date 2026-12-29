@@ -54,7 +54,7 @@
       gameState.actionsRemaining = gameState.actionsPerRotation;
       gameState.gravityIndex = 0;
       gameState.score = 0;
-      gameState.timeRemaining = 60;
+      gameState.timeRemaining = gameState.activeLevel === 2 ? 90 : 60;
       gameState.tension = 100;
       gameState.sync = 0;
     }

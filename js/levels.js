@@ -9,8 +9,8 @@
     },
     2: {
       id: 2,
-      name: 'Dual-Train Commutator',
-      targetSurvivalSec: 60,
+      name: 'High Pressure Finale',
+      targetSurvivalSec: 90,
       hasSlippingCoils: true,
       rotorCount: 2,
     },
