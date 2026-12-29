@@ -77,6 +77,9 @@
 
   function render() {
     renderBackground(engine.elapsed);
+    if (window.HorologyEnvironment) {
+      window.HorologyEnvironment.render(ctx, engine.width, engine.height, engine.elapsed);
+    }
   }
 
   function frame(timestamp) {
