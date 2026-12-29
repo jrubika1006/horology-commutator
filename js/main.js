@@ -88,6 +88,12 @@
     if (engine.shakeTime > 0) {
       engine.shakeTime = Math.max(0, engine.shakeTime - dt);
     }
+
+    const currentState = window.HorologyState?.getState().current;
+    if (currentState === window.HorologyState?.GAME_STATES.PAUSED) {
+      return;
+    }
+
     if (window.HorologyGears) {
       window.HorologyGears.update(dt);
     }
@@ -208,6 +214,8 @@
     const hudGravityDir = document.getElementById('hud-gravity-dir');
     const hudGravityActions = document.getElementById('hud-gravity-actions');
     const hudTension = document.getElementById('hud-tension');
+    const hudTimer = document.getElementById('hud-timer');
+    const hudScore = document.getElementById('hud-score');
     const hudSync = document.getElementById('hud-sync');
     const hudMainspring = document.getElementById('hud-mainspring-warning');
 
@@ -216,6 +224,8 @@
     if (hudGravityDir) hudGravityDir.textContent = window.HorologyState.getGravityDirection();
     if (hudGravityActions) hudGravityActions.textContent = String(stateSnapshot.actionsRemaining);
     if (hudTension) hudTension.textContent = `${Math.round(stateSnapshot.tension)}%`;
+    if (hudTimer) hudTimer.textContent = `${Math.ceil(stateSnapshot.timeRemaining)}s`;
+    if (hudScore) hudScore.textContent = String(Math.floor(stateSnapshot.score || 0));
     if (hudSync) hudSync.textContent = `${Math.round(stateSnapshot.sync)}%`;
     if (hudMainspring) hudMainspring.hidden = stateSnapshot.activeLevel !== 2;
 
