@@ -93,6 +93,10 @@
     }
     if (window.HorologyCommutator) {
       window.HorologyCommutator.update(dt);
+      const hudConn = document.getElementById('hud-connection');
+      if (hudConn) {
+        hudConn.textContent = window.HorologyCommutator.isCircuitActive() ? 'ACTIVE' : 'DISCONNECTED';
+      }
     }
     if (window.HorologyEffects) {
       window.HorologyEffects.update(dt);
@@ -180,6 +184,7 @@
     const hudGravityActions = document.getElementById('hud-gravity-actions');
     const hudTension = document.getElementById('hud-tension');
     const hudSync = document.getElementById('hud-sync');
+    const hudMainspring = document.getElementById('hud-mainspring-warning');
 
     if (hudLevel) hudLevel.textContent = String(stateSnapshot.activeLevel);
     if (hudMoves) hudMoves.textContent = String(stateSnapshot.moves);
@@ -187,6 +192,7 @@
     if (hudGravityActions) hudGravityActions.textContent = String(stateSnapshot.actionsRemaining);
     if (hudTension) hudTension.textContent = `${Math.round(stateSnapshot.tension)}%`;
     if (hudSync) hudSync.textContent = `${Math.round(stateSnapshot.sync)}%`;
+    if (hudMainspring) hudMainspring.hidden = stateSnapshot.activeLevel !== 2;
 
     if (window.HorologyGravity) {
       window.HorologyGravity.setDirection(window.HorologyState.getGravityDirection());
