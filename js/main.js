@@ -79,6 +79,9 @@
     if (window.HorologyCommutator) {
       window.HorologyCommutator.update(dt);
     }
+    if (window.HorologyEffects) {
+      window.HorologyEffects.update(dt);
+    }
   }
 
   function render() {
@@ -94,6 +97,9 @@
     }
     if (window.HorologyCommutator) {
       window.HorologyCommutator.render(ctx, cx, cy, watchRadius);
+    }
+    if (window.HorologyEffects && window.HorologyCommutator) {
+      window.HorologyEffects.render(ctx, cx, cy, watchRadius, window.HorologyCommutator.getState());
     }
   }
 
@@ -165,6 +171,12 @@
 
     window.HorologyCommutator.flipBrush();
     state.moves += 1;
+
+    if (window.HorologyEffects) {
+      const cx = engine.width / 2;
+      const cy = engine.height / 2;
+      window.HorologyEffects.spawnSparks(cx, cy, 14);
+    }
 
     const hudMoves = document.getElementById('hud-moves');
     if (hudMoves) hudMoves.textContent = String(state.moves);
