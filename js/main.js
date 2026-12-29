@@ -76,6 +76,9 @@
     if (window.HorologyGears) {
       window.HorologyGears.update(dt);
     }
+    if (window.HorologyCommutator) {
+      window.HorologyCommutator.update(dt);
+    }
   }
 
   function render() {
@@ -83,11 +86,14 @@
     if (window.HorologyEnvironment) {
       window.HorologyEnvironment.render(ctx, engine.width, engine.height, engine.elapsed);
     }
+    const cx = engine.width / 2;
+    const cy = engine.height / 2;
+    const watchRadius = Math.min(engine.width, engine.height) * 0.38;
     if (window.HorologyGears) {
-      const cx = engine.width / 2;
-      const cy = engine.height / 2;
-      const watchRadius = Math.min(engine.width, engine.height) * 0.38;
       window.HorologyGears.render(ctx, cx, cy, watchRadius);
+    }
+    if (window.HorologyCommutator) {
+      window.HorologyCommutator.render(ctx, cx, cy, watchRadius);
     }
   }
 
