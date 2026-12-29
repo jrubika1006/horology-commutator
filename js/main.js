@@ -82,6 +82,9 @@
     if (window.HorologyEffects) {
       window.HorologyEffects.update(dt);
     }
+    if (window.HorologyGravity) {
+      window.HorologyGravity.update(dt);
+    }
   }
 
   function render() {
@@ -100,6 +103,9 @@
     }
     if (window.HorologyEffects && window.HorologyCommutator) {
       window.HorologyEffects.render(ctx, cx, cy, watchRadius, window.HorologyCommutator.getState());
+    }
+    if (window.HorologyGravity) {
+      window.HorologyGravity.render(ctx, cx, cy, watchRadius);
     }
   }
 
@@ -134,15 +140,21 @@
 
     const hudLevel = document.getElementById('hud-level');
     const hudMoves = document.getElementById('hud-moves');
+    const hudGravityDir = document.getElementById('hud-gravity-dir');
     const hudGravityActions = document.getElementById('hud-gravity-actions');
     const hudTension = document.getElementById('hud-tension');
     const hudSync = document.getElementById('hud-sync');
 
     if (hudLevel) hudLevel.textContent = String(stateSnapshot.activeLevel);
     if (hudMoves) hudMoves.textContent = String(stateSnapshot.moves);
+    if (hudGravityDir) hudGravityDir.textContent = window.HorologyState.getGravityDirection();
     if (hudGravityActions) hudGravityActions.textContent = String(stateSnapshot.actionsRemaining);
     if (hudTension) hudTension.textContent = `${Math.round(stateSnapshot.tension)}%`;
     if (hudSync) hudSync.textContent = `${Math.round(stateSnapshot.sync)}%`;
+
+    if (window.HorologyGravity) {
+      window.HorologyGravity.setDirection(window.HorologyState.getGravityDirection());
+    }
   }
 
   function bindUIEvents() {
@@ -176,7 +188,12 @@
     state.actionsRemaining -= 1;
 
     if (state.actionsRemaining <= 0) {
-      state.actionsRemaining = state.actionsPerRotation;
+      const nextDir = window.HorologyState.rotateGravityClockwise();
+      if (window.HorologyGravity) {
+        window.HorologyGravity.setDirection(nextDir);
+      }
+      const hudGravityDir = document.getElementById('hud-gravity-dir');
+      if (hudGravityDir) hudGravityDir.textContent = nextDir;
     }
 
     if (window.HorologyEffects) {
