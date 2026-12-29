@@ -3,6 +3,7 @@
     MENU: 'MENU',
     INSTRUCTIONS: 'INSTRUCTIONS',
     LEVEL_SELECT: 'LEVEL_SELECT',
+    CREDITS: 'CREDITS',
     LEVEL_1: 'LEVEL_1',
     LEVEL_2: 'LEVEL_2',
     PAUSED: 'PAUSED',
@@ -17,6 +18,7 @@
     current: GAME_STATES.MENU,
     previous: null,
     activeLevel: 1,
+    maxUnlockedLevel: 1,
     moves: 0,
     actionsPerRotation: 5,
     actionsRemaining: 5,
@@ -63,6 +65,7 @@
   }
 
   function startLevel(levelNumber) {
+    if (levelNumber > gameState.maxUnlockedLevel) return;
     const target = levelNumber === 2 ? GAME_STATES.LEVEL_2 : GAME_STATES.LEVEL_1;
     setState(target, { level: levelNumber, resetStats: true });
   }
@@ -82,6 +85,7 @@
 
   function completeCurrentLevel() {
     if (gameState.activeLevel === 1) {
+      gameState.maxUnlockedLevel = Math.max(gameState.maxUnlockedLevel, 2);
       setState(GAME_STATES.LEVEL_COMPLETE);
     } else {
       setState(GAME_STATES.VICTORY);
