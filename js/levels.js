@@ -1,0 +1,82 @@
+(() => {
+  const LEVEL_CONFIGS = {
+    1: {
+      id: 1,
+      name: 'Introductory Pocketwatch',
+      targetSurvivalSec: 60,
+      hasSlippingCoils: false,
+      rotorCount: 1,
+    },
+    2: {
+      id: 2,
+      name: 'Dual-Train Commutator',
+      targetSurvivalSec: 60,
+      hasSlippingCoils: true,
+      rotorCount: 2,
+    },
+  };
+
+  const levelRuntime = {
+    activeLevel: 1,
+    survivalTime: 0,
+  };
+
+  function reset(levelNumber) {
+    levelRuntime.activeLevel = levelNumber === 2 ? 2 : 1;
+    levelRuntime.survivalTime = 0;
+  }
+
+  function getConfig() {
+    return LEVEL_CONFIGS[levelRuntime.activeLevel] || LEVEL_CONFIGS[1];
+  }
+
+  function update(dt) {
+    if (!window.HorologyState || !window.HorologyCommutator) return;
+    const state = window.HorologyState.getState();
+    if (!window.HorologyState.isPlayingState(state.current)) return;
+
+    const config = getConfig();
+    const isFlowing = window.HorologyCommutator.isCircuitActive();
+
+    if (isFlowing) {
+      levelRuntime.survivalTime = Math.min(config.targetSurvivalSec, levelRuntime.survivalTime + dt);
+    }
+
+    state.sync = (levelRuntime.survivalTime / config.targetSurvivalSec) * 100;
+
+    const hudSync = document.getElementById('hud-sync');
+    if (hudSync) hudSync.textContent = `${Math.round(state.sync)}%`;
+
+    if (levelRuntime.survivalTime >= config.targetSurvivalSec) {
+      window.HorologyState.completeCurrentLevel();
+    }
+  }
+
+  function render(ctx, cx, cy, watchRadius) {
+    if (!window.HorologyState) return;
+    const state = window.HorologyState.getState();
+    if (!window.HorologyState.isPlayingState(state.current)) return;
+
+    const config = getConfig();
+    const progress = Math.min(1, levelRuntime.survivalTime / config.targetSurvivalSec);
+
+    // 60-second survival progress arc around the watch dial
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.strokeStyle = 'rgba(56, 189, 248, 0.75)';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, watchRadius * 0.96, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  window.HorologyLevels = {
+    LEVEL_CONFIGS,
+    reset,
+    getConfig,
+    update,
+    render,
+    getRuntime: () => levelRuntime,
+  };
+})();

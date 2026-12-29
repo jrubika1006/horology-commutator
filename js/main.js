@@ -85,6 +85,9 @@
     if (window.HorologyGravity) {
       window.HorologyGravity.update(dt);
     }
+    if (window.HorologyLevels) {
+      window.HorologyLevels.update(dt);
+    }
   }
 
   function render() {
@@ -106,6 +109,9 @@
     }
     if (window.HorologyGravity) {
       window.HorologyGravity.render(ctx, cx, cy, watchRadius);
+    }
+    if (window.HorologyLevels) {
+      window.HorologyLevels.render(ctx, cx, cy, watchRadius);
     }
   }
 
@@ -154,6 +160,9 @@
 
     if (window.HorologyGravity) {
       window.HorologyGravity.setDirection(window.HorologyState.getGravityDirection());
+    }
+    if (window.HorologyLevels && isPlayingState(currentState) && currentState !== _prevState) {
+      window.HorologyLevels.reset(stateSnapshot.activeLevel);
     }
   }
 
