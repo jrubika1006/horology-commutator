@@ -134,11 +134,13 @@
 
     const hudLevel = document.getElementById('hud-level');
     const hudMoves = document.getElementById('hud-moves');
+    const hudGravityActions = document.getElementById('hud-gravity-actions');
     const hudTension = document.getElementById('hud-tension');
     const hudSync = document.getElementById('hud-sync');
 
     if (hudLevel) hudLevel.textContent = String(stateSnapshot.activeLevel);
     if (hudMoves) hudMoves.textContent = String(stateSnapshot.moves);
+    if (hudGravityActions) hudGravityActions.textContent = String(stateSnapshot.actionsRemaining);
     if (hudTension) hudTension.textContent = `${Math.round(stateSnapshot.tension)}%`;
     if (hudSync) hudSync.textContent = `${Math.round(stateSnapshot.sync)}%`;
   }
@@ -171,6 +173,11 @@
 
     window.HorologyCommutator.flipBrush();
     state.moves += 1;
+    state.actionsRemaining -= 1;
+
+    if (state.actionsRemaining <= 0) {
+      state.actionsRemaining = state.actionsPerRotation;
+    }
 
     if (window.HorologyEffects) {
       const cx = engine.width / 2;
@@ -179,7 +186,9 @@
     }
 
     const hudMoves = document.getElementById('hud-moves');
+    const hudGravityActions = document.getElementById('hud-gravity-actions');
     if (hudMoves) hudMoves.textContent = String(state.moves);
+    if (hudGravityActions) hudGravityActions.textContent = String(state.actionsRemaining);
   }
 
   function bindInputControls() {

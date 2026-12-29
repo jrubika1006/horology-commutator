@@ -16,6 +16,8 @@
     previous: null,
     activeLevel: 1,
     moves: 0,
+    actionsPerRotation: 4,
+    actionsRemaining: 4,
     tension: 100,
     sync: 0,
     listeners: new Set(),
@@ -44,6 +46,7 @@
 
     if (options.resetStats) {
       gameState.moves = 0;
+      gameState.actionsRemaining = gameState.actionsPerRotation;
       gameState.tension = 100;
       gameState.sync = 0;
     }
