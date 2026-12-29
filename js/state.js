@@ -1,0 +1,96 @@
+(() => {
+  const GAME_STATES = Object.freeze({
+    MENU: 'MENU',
+    INSTRUCTIONS: 'INSTRUCTIONS',
+    LEVEL_SELECT: 'LEVEL_SELECT',
+    LEVEL_1: 'LEVEL_1',
+    LEVEL_2: 'LEVEL_2',
+    PAUSED: 'PAUSED',
+    GAME_OVER: 'GAME_OVER',
+    LEVEL_COMPLETE: 'LEVEL_COMPLETE',
+    VICTORY: 'VICTORY',
+  });
+
+  const gameState = {
+    current: GAME_STATES.MENU,
+    previous: null,
+    activeLevel: 1,
+    moves: 0,
+    tension: 100,
+    sync: 0,
+    listeners: new Set(),
+  };
+
+  function isPlayingState(state) {
+    return state === GAME_STATES.LEVEL_1 || state === GAME_STATES.LEVEL_2;
+  }
+
+  function setState(nextState, options = {}) {
+    if (!Object.values(GAME_STATES).includes(nextState)) {
+      throw new Error(`Invalid game state: ${nextState}`);
+    }
+
+    const prevState = gameState.current;
+    gameState.previous = prevState;
+    gameState.current = nextState;
+
+    if (nextState === GAME_STATES.LEVEL_1) {
+      gameState.activeLevel = 1;
+    } else if (nextState === GAME_STATES.LEVEL_2) {
+      gameState.activeLevel = 2;
+    } else if (typeof options.level === 'number') {
+      gameState.activeLevel = options.level;
+    }
+
+    if (options.resetStats) {
+      gameState.moves = 0;
+      gameState.tension = 100;
+      gameState.sync = 0;
+    }
+
+    gameState.listeners.forEach((fn) => fn(nextState, prevState, gameState));
+  }
+
+  function startLevel(levelNumber) {
+    const target = levelNumber === 2 ? GAME_STATES.LEVEL_2 : GAME_STATES.LEVEL_1;
+    setState(target, { level: levelNumber, resetStats: true });
+  }
+
+  function pauseGame() {
+    if (isPlayingState(gameState.current)) {
+      setState(GAME_STATES.PAUSED);
+    }
+  }
+
+  function resumeGame() {
+    if (gameState.current === GAME_STATES.PAUSED) {
+      const target = gameState.activeLevel === 2 ? GAME_STATES.LEVEL_2 : GAME_STATES.LEVEL_1;
+      setState(target);
+    }
+  }
+
+  function completeCurrentLevel() {
+    if (gameState.activeLevel === 1) {
+      setState(GAME_STATES.LEVEL_COMPLETE);
+    } else {
+      setState(GAME_STATES.VICTORY);
+    }
+  }
+
+  function subscribe(listener) {
+    gameState.listeners.add(listener);
+    return () => gameState.listeners.delete(listener);
+  }
+
+  window.HorologyState = {
+    GAME_STATES,
+    getState: () => gameState,
+    isPlayingState,
+    setState,
+    startLevel,
+    pauseGame,
+    resumeGame,
+    completeCurrentLevel,
+    subscribe,
+  };
+})();

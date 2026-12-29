@@ -93,9 +93,64 @@
     engine.rafId = requestAnimationFrame(frame);
   }
 
+  function syncUIWithState(currentState, _prevState, stateSnapshot) {
+    const screens = {
+      menu: document.getElementById('main-menu'),
+      instructions: document.getElementById('instructions-screen'),
+      levelSelect: document.getElementById('level-select-screen'),
+      hud: document.getElementById('gameplay-hud'),
+    };
+
+    const { GAME_STATES, isPlayingState } = window.HorologyState;
+
+    if (screens.menu) screens.menu.hidden = currentState !== GAME_STATES.MENU;
+    if (screens.instructions) screens.instructions.hidden = currentState !== GAME_STATES.INSTRUCTIONS;
+    if (screens.levelSelect) screens.levelSelect.hidden = currentState !== GAME_STATES.LEVEL_SELECT;
+    if (screens.hud) screens.hud.hidden = !isPlayingState(currentState);
+
+    const hudLevel = document.getElementById('hud-level');
+    const hudMoves = document.getElementById('hud-moves');
+    const hudTension = document.getElementById('hud-tension');
+    const hudSync = document.getElementById('hud-sync');
+
+    if (hudLevel) hudLevel.textContent = String(stateSnapshot.activeLevel);
+    if (hudMoves) hudMoves.textContent = String(stateSnapshot.moves);
+    if (hudTension) hudTension.textContent = `${Math.round(stateSnapshot.tension)}%`;
+    if (hudSync) hudSync.textContent = `${Math.round(stateSnapshot.sync)}%`;
+  }
+
+  function bindUIEvents() {
+    const { GAME_STATES, setState, startLevel, getState } = window.HorologyState;
+
+    document.getElementById('btn-play')?.addEventListener('click', () => startLevel(1));
+    document.getElementById('btn-levels')?.addEventListener('click', () => setState(GAME_STATES.LEVEL_SELECT));
+    document.getElementById('btn-instructions')?.addEventListener('click', () => setState(GAME_STATES.INSTRUCTIONS));
+    document.getElementById('btn-instructions-back')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+    document.getElementById('btn-levels-back')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+    document.getElementById('btn-pause')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+    document.getElementById('btn-reset-level')?.addEventListener('click', () => {
+      startLevel(getState().activeLevel);
+    });
+
+    document.querySelectorAll('.btn-select-level').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const level = Number(btn.getAttribute('data-level')) || 1;
+        startLevel(level);
+      });
+    });
+  }
+
   function init() {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
+
+    if (window.HorologyState) {
+      window.HorologyState.subscribe(syncUIWithState);
+      bindUIEvents();
+      const snapshot = window.HorologyState.getState();
+      syncUIWithState(snapshot.current, null, snapshot);
+    }
+
     engine.rafId = requestAnimationFrame(frame);
   }
 
