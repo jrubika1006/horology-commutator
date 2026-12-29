@@ -7,9 +7,102 @@
   <link rel="stylesheet" href="../css/styles.css">
 </head>
 <body>
-  <main class="stage">
-    <canvas id="horology-canvas" aria-label="Horology Commutator Canvas"></canvas>
-  </main>
+  <div id="game-container" class="game-container">
+    <!-- Primary Canvas Layer -->
+    <canvas id="horology-canvas" aria-label="Horology Commutator Game Canvas"></canvas>
+
+    <!-- Main Menu Screen -->
+    <section id="main-menu" class="screen screen--active" aria-label="Main Menu">
+      <div class="panel menu-panel">
+        <header class="menu-header">
+          <p class="eyebrow">Chronometric Mechanism</p>
+          <h1 class="game-title">Horology Commutator</h1>
+          <p class="subtitle">Align the escapement, balance the gear train, and synchronize the commutator.</p>
+        </header>
+        <nav class="menu-actions" aria-label="Primary Navigation">
+          <button id="btn-play" class="btn btn--primary" type="button">Play</button>
+          <button id="btn-levels" class="btn btn--secondary" type="button">Select Level</button>
+          <button id="btn-instructions" class="btn btn--secondary" type="button">Instructions</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Instructions Screen -->
+    <section id="instructions-screen" class="screen" aria-label="Instructions" hidden>
+      <div class="panel instructions-panel">
+        <header class="panel-header">
+          <h2>Instructions</h2>
+        </header>
+        <div class="instructions-body">
+          <ul class="instructions-list">
+            <li><strong>Objective:</strong> Route rotational energy through the commutator rings to stabilize the target escapement.</li>
+            <li><strong>Controls:</strong> Click or tap commutator nodes to rotate gear phases and toggle directional pawls.</li>
+            <li><strong>Timing:</strong> Watch the beat indicator and align teeth before the mainspring tension depletes.</li>
+            <li><strong>Scoring:</strong> Fewer phase adjustments and higher phase accuracy yield a higher chronometer rating.</li>
+          </ul>
+        </div>
+        <footer class="panel-footer">
+          <button id="btn-instructions-back" class="btn btn--secondary" type="button">Back to Menu</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Level Selection Screen -->
+    <section id="level-select-screen" class="screen" aria-label="Level Selection" hidden>
+      <div class="panel level-panel">
+        <header class="panel-header">
+          <h2>Select Level</h2>
+          <p class="panel-subtitle">Choose a caliber configuration to calibrate.</p>
+        </header>
+        <div class="level-grid" role="list">
+          <article class="level-card" role="listitem" data-level="1">
+            <div class="level-card__badge">Caliber 01</div>
+            <h3 class="level-card__title">Level 1: Simple Escapement</h3>
+            <p class="level-card__desc">A foundational two-ring commutator with steady mainspring torque.</p>
+            <button class="btn btn--primary btn-select-level" type="button" data-level="1">Start Level 1</button>
+          </article>
+
+          <article class="level-card" role="listitem" data-level="2">
+            <div class="level-card__badge">Caliber 02</div>
+            <h3 class="level-card__title">Level 2: Dual-Train Commutator</h3>
+            <p class="level-card__desc">Interlocking auxiliary gears requiring synchronized phase reversals.</p>
+            <button class="btn btn--primary btn-select-level" type="button" data-level="2">Start Level 2</button>
+          </article>
+        </div>
+        <footer class="panel-footer">
+          <button id="btn-levels-back" class="btn btn--secondary" type="button">Back to Menu</button>
+        </footer>
+      </div>
+    </section>
+
+    <!-- Gameplay Interface (HUD) -->
+    <section id="gameplay-hud" class="hud" aria-label="Gameplay Interface" hidden>
+      <header class="hud-top">
+        <div class="hud-stat">
+          <span class="hud-stat__label">Level</span>
+          <span id="hud-level" class="hud-stat__value">1</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-stat__label">Moves</span>
+          <span id="hud-moves" class="hud-stat__value">0</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-stat__label">Tension</span>
+          <span id="hud-tension" class="hud-stat__value">100%</span>
+        </div>
+        <div class="hud-stat">
+          <span class="hud-stat__label">Sync</span>
+          <span id="hud-sync" class="hud-stat__value">0%</span>
+        </div>
+      </header>
+
+      <footer class="hud-bottom">
+        <button id="btn-reset-level" class="btn btn--secondary btn--sm" type="button">Reset</button>
+        <button id="btn-pause" class="btn btn--secondary btn--sm" type="button">Menu</button>
+      </footer>
+    </section>
+  </div>
+
   <script src="../js/main.js"></script>
 </body>
 </html>
