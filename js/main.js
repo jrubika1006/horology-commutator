@@ -73,12 +73,21 @@
 
   function update(dt) {
     engine.elapsed += dt;
+    if (window.HorologyGears) {
+      window.HorologyGears.update(dt);
+    }
   }
 
   function render() {
     renderBackground(engine.elapsed);
     if (window.HorologyEnvironment) {
       window.HorologyEnvironment.render(ctx, engine.width, engine.height, engine.elapsed);
+    }
+    if (window.HorologyGears) {
+      const cx = engine.width / 2;
+      const cy = engine.height / 2;
+      const watchRadius = Math.min(engine.width, engine.height) * 0.38;
+      window.HorologyGears.render(ctx, cx, cy, watchRadius);
     }
   }
 
