@@ -11,13 +11,16 @@
     VICTORY: 'VICTORY',
   });
 
+  const GRAVITY_DIRECTIONS = Object.freeze(['DOWN', 'LEFT', 'UP', 'RIGHT']);
+
   const gameState = {
     current: GAME_STATES.MENU,
     previous: null,
     activeLevel: 1,
     moves: 0,
-    actionsPerRotation: 4,
-    actionsRemaining: 4,
+    actionsPerRotation: 5,
+    actionsRemaining: 5,
+    gravityIndex: 0,
     tension: 100,
     sync: 0,
     listeners: new Set(),
@@ -47,6 +50,7 @@
     if (options.resetStats) {
       gameState.moves = 0;
       gameState.actionsRemaining = gameState.actionsPerRotation;
+      gameState.gravityIndex = 0;
       gameState.tension = 100;
       gameState.sync = 0;
     }
@@ -80,6 +84,16 @@
     }
   }
 
+  function rotateGravityClockwise() {
+    gameState.gravityIndex = (gameState.gravityIndex + 1) % GRAVITY_DIRECTIONS.length;
+    gameState.actionsRemaining = gameState.actionsPerRotation;
+    return GRAVITY_DIRECTIONS[gameState.gravityIndex];
+  }
+
+  function getGravityDirection() {
+    return GRAVITY_DIRECTIONS[gameState.gravityIndex];
+  }
+
   function subscribe(listener) {
     gameState.listeners.add(listener);
     return () => gameState.listeners.delete(listener);
@@ -87,6 +101,7 @@
 
   window.HorologyState = {
     GAME_STATES,
+    GRAVITY_DIRECTIONS,
     getState: () => gameState,
     isPlayingState,
     setState,
@@ -94,6 +109,8 @@
     pauseGame,
     resumeGame,
     completeCurrentLevel,
+    rotateGravityClockwise,
+    getGravityDirection,
     subscribe,
   };
 })();
