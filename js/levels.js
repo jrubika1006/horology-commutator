@@ -39,6 +39,35 @@
     if (!window.HorologyState.isPlayingState(state.current)) return;
 
     const config = getConfig();
+
+    // Level 2: Check collision between dangerous coils and active brush contact
+    if (state.activeLevel === 2 && window.HorologyCoils && window.HorologyEngine) {
+      const { width, height } = window.HorologyEngine.getDimensions();
+      const cx = width / 2;
+      const cy = height / 2;
+      const watchRadius = Math.min(width, height) * 0.38;
+      const ringRadius = watchRadius * 0.56;
+      const commState = window.HorologyCommutator.getState();
+      const coilPositions = window.HorologyCoils.getCoilPositions(cx, cy, watchRadius);
+
+      for (let n = 0; n < commState.nodes.length; n += 1) {
+        const node = commState.nodes[n];
+        if (!node.connected) continue;
+        const bx = cx + Math.cos(node.angle) * ringRadius;
+        const by = cy + Math.sin(node.angle) * ringRadius;
+
+        for (let c = 0; c < coilPositions.length; c += 1) {
+          const coil = coilPositions[c];
+          if (Math.hypot(bx - coil.x, by - coil.y) < coil.radius + 10) {
+            window.HorologyEffects?.spawnSparks(bx, by, 26);
+            window.HorologyEngine.triggerShake(0.45, 10);
+            window.HorologyState.setState(window.HorologyState.GAME_STATES.GAME_OVER);
+            return;
+          }
+        }
+      }
+    }
+
     const isFlowing = window.HorologyCommutator.isCircuitActive();
 
     if (isFlowing) {

@@ -12,6 +12,18 @@
     lastTime: 0,
     elapsed: 0,
     rafId: null,
+    shakeTime: 0,
+    shakeIntensity: 0,
+  };
+
+  function triggerShake(duration = 0.4, intensity = 8) {
+    engine.shakeTime = Math.max(engine.shakeTime, duration);
+    engine.shakeIntensity = Math.max(engine.shakeIntensity, intensity);
+  }
+
+  window.HorologyEngine = {
+    triggerShake,
+    getDimensions: () => ({ width: engine.width, height: engine.height }),
   };
 
   function resizeCanvas() {
@@ -73,6 +85,9 @@
 
   function update(dt) {
     engine.elapsed += dt;
+    if (engine.shakeTime > 0) {
+      engine.shakeTime = Math.max(0, engine.shakeTime - dt);
+    }
     if (window.HorologyGears) {
       window.HorologyGears.update(dt);
     }
@@ -94,6 +109,13 @@
   }
 
   function render() {
+    ctx.save();
+    if (engine.shakeTime > 0) {
+      const sx = (Math.random() - 0.5) * 2 * engine.shakeIntensity;
+      const sy = (Math.random() - 0.5) * 2 * engine.shakeIntensity;
+      ctx.translate(sx, sy);
+    }
+
     renderBackground(engine.elapsed);
     if (window.HorologyEnvironment) {
       window.HorologyEnvironment.render(ctx, engine.width, engine.height, engine.elapsed);
@@ -119,6 +141,8 @@
     if (window.HorologyLevels) {
       window.HorologyLevels.render(ctx, cx, cy, watchRadius);
     }
+
+    ctx.restore();
   }
 
   function frame(timestamp) {
