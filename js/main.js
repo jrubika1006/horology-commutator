@@ -193,6 +193,13 @@
     }
     if (window.HorologyLevels && isPlayingState(currentState) && currentState !== _prevState) {
       window.HorologyLevels.reset(stateSnapshot.activeLevel);
+      window.HorologyAudio?.startMusic();
+    }
+    if (currentState === GAME_STATES.GAME_OVER) {
+      window.HorologyAudio?.playFailure();
+    }
+    if (currentState === GAME_STATES.MENU) {
+      window.HorologyAudio?.stopMusic();
     }
   }
 
@@ -207,6 +214,12 @@
     document.getElementById('btn-pause')?.addEventListener('click', () => setState(GAME_STATES.MENU));
     document.getElementById('btn-reset-level')?.addEventListener('click', () => {
       startLevel(getState().activeLevel);
+    });
+    document.getElementById('btn-sound-toggle')?.addEventListener('click', () => {
+      if (!window.HorologyAudio) return;
+      const isOn = window.HorologyAudio.toggle();
+      const btn = document.getElementById('btn-sound-toggle');
+      if (btn) btn.textContent = isOn ? 'Sound: ON' : 'Sound: OFF';
     });
 
     document.querySelectorAll('.btn-select-level').forEach((btn) => {
@@ -223,6 +236,7 @@
     if (!window.HorologyState.isPlayingState(state.current)) return;
 
     window.HorologyCommutator.flipBrush();
+    window.HorologyAudio?.playSwitch();
     state.moves += 1;
     state.actionsRemaining -= 1;
 
