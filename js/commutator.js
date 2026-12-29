@@ -164,9 +164,19 @@
     });
   }
 
+  function flipBrush() {
+    const next =
+      commutator.state === COMMUTATOR_STATES.NODE_A
+        ? COMMUTATOR_STATES.NODE_B
+        : COMMUTATOR_STATES.NODE_A;
+    setConnectionState(next);
+    return next;
+  }
+
   window.HorologyCommutator = {
     COMMUTATOR_STATES,
     setConnectionState,
+    flipBrush,
     update,
     render,
     getState: () => commutator,

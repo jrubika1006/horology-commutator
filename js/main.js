@@ -158,6 +158,32 @@
     });
   }
 
+  function handleBrushFlip() {
+    if (!window.HorologyState || !window.HorologyCommutator) return;
+    const state = window.HorologyState.getState();
+    if (!window.HorologyState.isPlayingState(state.current)) return;
+
+    window.HorologyCommutator.flipBrush();
+    state.moves += 1;
+
+    const hudMoves = document.getElementById('hud-moves');
+    if (hudMoves) hudMoves.textContent = String(state.moves);
+  }
+
+  function bindInputControls() {
+    window.addEventListener('keydown', (e) => {
+      if (e.code !== 'Space' || e.repeat) return;
+      if (!window.HorologyState?.isPlayingState(window.HorologyState.getState().current)) return;
+      e.preventDefault();
+      handleBrushFlip();
+    });
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      handleBrushFlip();
+    });
+  }
+
   function init() {
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
@@ -169,6 +195,7 @@
       syncUIWithState(snapshot.current, null, snapshot);
     }
 
+    bindInputControls();
     engine.rafId = requestAnimationFrame(frame);
   }
 
