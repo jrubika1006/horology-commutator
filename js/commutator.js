@@ -206,10 +206,19 @@
     return next;
   }
 
+  function reset() {
+    setConnectionState(COMMUTATOR_STATES.NODE_A);
+    commutator.palletAngle = -0.26;
+    commutator.targetAngle = -0.26;
+    commutator.pulsePhase = 0;
+    commutator.circuitActive = true;
+  }
+
   window.HorologyCommutator = {
     COMMUTATOR_STATES,
     setConnectionState,
     flipBrush,
+    reset,
     isCircuitActive: () => commutator.circuitActive,
     update,
     render,

@@ -169,6 +169,10 @@
       instructions: document.getElementById('instructions-screen'),
       levelSelect: document.getElementById('level-select-screen'),
       credits: document.getElementById('credits-screen'),
+      pause: document.getElementById('pause-screen'),
+      levelComplete: document.getElementById('level-complete-screen'),
+      gameOver: document.getElementById('game-over-screen'),
+      victory: document.getElementById('victory-screen'),
       hud: document.getElementById('gameplay-hud'),
     };
 
@@ -178,7 +182,19 @@
     if (screens.instructions) screens.instructions.hidden = currentState !== GAME_STATES.INSTRUCTIONS;
     if (screens.levelSelect) screens.levelSelect.hidden = currentState !== GAME_STATES.LEVEL_SELECT;
     if (screens.credits) screens.credits.hidden = currentState !== GAME_STATES.CREDITS;
+    if (screens.pause) screens.pause.hidden = currentState !== GAME_STATES.PAUSED;
+    if (screens.levelComplete) screens.levelComplete.hidden = currentState !== GAME_STATES.LEVEL_COMPLETE;
+    if (screens.gameOver) screens.gameOver.hidden = currentState !== GAME_STATES.GAME_OVER;
+    if (screens.victory) screens.victory.hidden = currentState !== GAME_STATES.VICTORY;
     if (screens.hud) screens.hud.hidden = !isPlayingState(currentState);
+
+    const completeScore = document.getElementById('complete-score');
+    const gameoverScore = document.getElementById('gameover-score');
+    const victoryScore = document.getElementById('victory-score');
+    const formattedScore = String(Math.floor(stateSnapshot.score || 0));
+    if (completeScore) completeScore.textContent = formattedScore;
+    if (gameoverScore) gameoverScore.textContent = formattedScore;
+    if (victoryScore) victoryScore.textContent = formattedScore;
 
     const lvl2Btn = document.getElementById('btn-select-level-2');
     if (lvl2Btn) {
@@ -206,8 +222,10 @@
     if (window.HorologyGravity) {
       window.HorologyGravity.setDirection(window.HorologyState.getGravityDirection());
     }
-    if (window.HorologyLevels && isPlayingState(currentState) && currentState !== _prevState) {
+    if (window.HorologyLevels && isPlayingState(currentState) && _prevState !== GAME_STATES.PAUSED) {
       window.HorologyLevels.reset(stateSnapshot.activeLevel);
+      window.HorologyCommutator?.reset();
+      window.HorologyCoils?.reset();
       window.HorologyAudio?.startMusic();
     }
     if (currentState === GAME_STATES.GAME_OVER) {
@@ -219,7 +237,7 @@
   }
 
   function bindUIEvents() {
-    const { GAME_STATES, setState, startLevel, getState } = window.HorologyState;
+    const { GAME_STATES, setState, startLevel, pauseGame, resumeGame, getState } = window.HorologyState;
 
     document.getElementById('btn-play')?.addEventListener('click', () => startLevel(1));
     document.getElementById('btn-levels')?.addEventListener('click', () => setState(GAME_STATES.LEVEL_SELECT));
@@ -237,7 +255,20 @@
       if (menuBtn) menuBtn.textContent = label;
       if (hudBtn) hudBtn.textContent = label;
     });
-    document.getElementById('btn-pause')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+    document.getElementById('btn-pause')?.addEventListener('click', () => pauseGame());
+    document.getElementById('btn-resume')?.addEventListener('click', () => resumeGame());
+    document.getElementById('btn-pause-restart')?.addEventListener('click', () => startLevel(getState().activeLevel));
+    document.getElementById('btn-pause-menu')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+
+    document.getElementById('btn-next-level')?.addEventListener('click', () => startLevel(2));
+    document.getElementById('btn-complete-replay')?.addEventListener('click', () => startLevel(1));
+    document.getElementById('btn-complete-menu')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+
+    document.getElementById('btn-gameover-retry')?.addEventListener('click', () => startLevel(getState().activeLevel));
+    document.getElementById('btn-gameover-menu')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+
+    document.getElementById('btn-victory-replay')?.addEventListener('click', () => startLevel(1));
+    document.getElementById('btn-victory-menu')?.addEventListener('click', () => setState(GAME_STATES.MENU));
     document.getElementById('btn-reset-level')?.addEventListener('click', () => {
       startLevel(getState().activeLevel);
     });
@@ -292,6 +323,15 @@
 
   function bindInputControls() {
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Escape' || e.code === 'KeyP') {
+        const current = window.HorologyState?.getState().current;
+        if (window.HorologyState?.isPlayingState(current)) {
+          window.HorologyState.pauseGame();
+        } else if (current === window.HorologyState?.GAME_STATES.PAUSED) {
+          window.HorologyState.resumeGame();
+        }
+        return;
+      }
       if (e.code !== 'Space' || e.repeat) return;
       if (!window.HorologyState?.isPlayingState(window.HorologyState.getState().current)) return;
       e.preventDefault();

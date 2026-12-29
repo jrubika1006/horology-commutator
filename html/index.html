@@ -143,9 +143,70 @@
 
       <footer class="hud-bottom">
         <button id="btn-sound-toggle" class="btn btn--secondary btn--sm" type="button">Sound: ON</button>
-        <button id="btn-reset-level" class="btn btn--secondary btn--sm" type="button">Reset</button>
-        <button id="btn-pause" class="btn btn--secondary btn--sm" type="button">Menu</button>
+        <button id="btn-reset-level" class="btn btn--secondary btn--sm" type="button">Restart</button>
+        <button id="btn-pause" class="btn btn--secondary btn--sm" type="button">Pause</button>
       </footer>
+    </section>
+
+    <!-- Pause Overlay -->
+    <section id="pause-screen" class="screen" aria-label="Paused" hidden>
+      <div class="panel menu-panel">
+        <header class="menu-header">
+          <p class="eyebrow">Mechanism Halted</p>
+          <h2 class="game-title">Paused</h2>
+        </header>
+        <nav class="menu-actions">
+          <button id="btn-resume" class="btn btn--primary" type="button">Resume</button>
+          <button id="btn-pause-restart" class="btn btn--secondary" type="button">Restart Level</button>
+          <button id="btn-pause-menu" class="btn btn--secondary" type="button">Main Menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Level Complete Overlay -->
+    <section id="level-complete-screen" class="screen" aria-label="Level Complete" hidden>
+      <div class="panel menu-panel">
+        <header class="menu-header">
+          <p class="eyebrow">Caliber Synchronized</p>
+          <h2 class="game-title">Level 1 Complete</h2>
+          <p class="subtitle">Final Score: <span id="complete-score">0</span></p>
+        </header>
+        <nav class="menu-actions">
+          <button id="btn-next-level" class="btn btn--primary" type="button">Next Level</button>
+          <button id="btn-complete-replay" class="btn btn--secondary" type="button">Play Again</button>
+          <button id="btn-complete-menu" class="btn btn--secondary" type="button">Main Menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Game Over Overlay -->
+    <section id="game-over-screen" class="screen" aria-label="Game Over" hidden>
+      <div class="panel menu-panel">
+        <header class="menu-header">
+          <p class="eyebrow">Circuit Failure</p>
+          <h2 class="game-title">Game Over</h2>
+          <p class="subtitle">Score: <span id="gameover-score">0</span></p>
+        </header>
+        <nav class="menu-actions">
+          <button id="btn-gameover-retry" class="btn btn--primary" type="button">Play Again</button>
+          <button id="btn-gameover-menu" class="btn btn--secondary" type="button">Main Menu</button>
+        </nav>
+      </div>
+    </section>
+
+    <!-- Final Victory Overlay -->
+    <section id="victory-screen" class="screen" aria-label="Victory" hidden>
+      <div class="panel menu-panel">
+        <header class="menu-header">
+          <p class="eyebrow">Master Horologist</p>
+          <h2 class="game-title">Victory!</h2>
+          <p class="subtitle">All calibers stabilized. Final Score: <span id="victory-score">0</span></p>
+        </header>
+        <nav class="menu-actions">
+          <button id="btn-victory-replay" class="btn btn--primary" type="button">Play Again</button>
+          <button id="btn-victory-menu" class="btn btn--secondary" type="button">Main Menu</button>
+        </nav>
+      </div>
     </section>
   </div>
 

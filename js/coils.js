@@ -1,8 +1,16 @@
 (() => {
-  const coils = [
+  const INITIAL_COILS = [
     { id: 'coil-1', orbitR: 0.56, angle: 0.4, speed: 0.75, direction: 1, radius: 16, phase: 0 },
     { id: 'coil-2', orbitR: 0.42, angle: Math.PI + 0.8, speed: -0.95, direction: -1, radius: 14, phase: 1.5 },
   ];
+
+  const coils = INITIAL_COILS.map((c) => ({ ...c }));
+
+  function reset() {
+    for (let i = 0; i < INITIAL_COILS.length; i += 1) {
+      Object.assign(coils[i], INITIAL_COILS[i]);
+    }
+  }
 
   function isLevel2Active() {
     if (!window.HorologyState) return false;
@@ -91,6 +99,7 @@
   }
 
   window.HorologyCoils = {
+    reset,
     update,
     render,
     getCoilPositions,
