@@ -8,9 +8,10 @@
 
   const commutator = {
     state: COMMUTATOR_STATES.NODE_A,
-    palletAngle: -0.24,
-    targetAngle: -0.24,
+    palletAngle: -0.26,
+    targetAngle: -0.26,
     pulsePhase: 0,
+    circuitActive: true,
     nodes: [
       { id: 'A', label: 'N-A', angle: -Math.PI * 0.72, connected: true },
       { id: 'B', label: 'N-B', angle: -Math.PI * 0.28, connected: false },
@@ -43,6 +44,10 @@
   function update(dt) {
     commutator.pulsePhase += dt * 4;
     commutator.palletAngle += (commutator.targetAngle - commutator.palletAngle) * Math.min(1, dt * 10);
+
+    const hasConnectedNode = commutator.nodes.some((n) => n.connected);
+    const isAligned = Math.abs(commutator.palletAngle - commutator.targetAngle) < 0.08;
+    commutator.circuitActive = hasConnectedNode && isAligned;
   }
 
   function drawContactNode(ctx, x, y, node, pulse) {
@@ -160,8 +165,32 @@
       }
 
       drawContactNode(ctx, nx, ny, node, commutator.pulsePhase);
-      drawBrushContact(ctx, nx, ny, node.angle + Math.PI / 2, node.connected);
+      drawBrushContact(ctx, nx, ny, node.angle + Math.PI / 2, node.connected && commutator.circuitActive);
     });
+
+    // DC Connection Status Indicator (ACTIVE / DISCONNECTED)
+    const badgeY = cy + watchRadius * 0.72;
+    const isActive = commutator.circuitActive;
+    const label = isActive ? 'ACTIVE' : 'DISCONNECTED';
+
+    ctx.save();
+    ctx.font = 'bold 12px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    const pillW = 128;
+    const pillH = 26;
+    ctx.fillStyle = isActive ? 'rgba(12, 32, 46, 0.9)' : 'rgba(32, 18, 12, 0.9)';
+    ctx.strokeStyle = isActive ? '#38bdf8' : '#8c5a2b';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.roundRect(cx - pillW / 2, badgeY - pillH / 2, pillW, pillH, 13);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = isActive ? '#38bdf8' : '#b7a48a';
+    ctx.fillText(label, cx, badgeY);
+    ctx.restore();
   }
 
   function flipBrush() {
@@ -177,6 +206,7 @@
     COMMUTATOR_STATES,
     setConnectionState,
     flipBrush,
+    isCircuitActive: () => commutator.circuitActive,
     update,
     render,
     getState: () => commutator,
