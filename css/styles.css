@@ -175,6 +175,14 @@ body {
   transform: translateY(1px);
 }
 
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: grayscale(0.5);
+  box-shadow: none;
+  transform: none;
+}
+
 .btn--sm {
   padding: 0.5rem 0.95rem;
   font-size: 0.8rem;

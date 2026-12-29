@@ -168,6 +168,7 @@
       menu: document.getElementById('main-menu'),
       instructions: document.getElementById('instructions-screen'),
       levelSelect: document.getElementById('level-select-screen'),
+      credits: document.getElementById('credits-screen'),
       hud: document.getElementById('gameplay-hud'),
     };
 
@@ -176,7 +177,15 @@
     if (screens.menu) screens.menu.hidden = currentState !== GAME_STATES.MENU;
     if (screens.instructions) screens.instructions.hidden = currentState !== GAME_STATES.INSTRUCTIONS;
     if (screens.levelSelect) screens.levelSelect.hidden = currentState !== GAME_STATES.LEVEL_SELECT;
+    if (screens.credits) screens.credits.hidden = currentState !== GAME_STATES.CREDITS;
     if (screens.hud) screens.hud.hidden = !isPlayingState(currentState);
+
+    const lvl2Btn = document.getElementById('btn-select-level-2');
+    if (lvl2Btn) {
+      const unlocked = stateSnapshot.maxUnlockedLevel >= 2;
+      lvl2Btn.disabled = !unlocked;
+      lvl2Btn.textContent = unlocked ? 'Start Level 2' : 'Locked (Complete Level 1)';
+    }
 
     const hudLevel = document.getElementById('hud-level');
     const hudMoves = document.getElementById('hud-moves');
@@ -217,6 +226,17 @@
     document.getElementById('btn-instructions')?.addEventListener('click', () => setState(GAME_STATES.INSTRUCTIONS));
     document.getElementById('btn-instructions-back')?.addEventListener('click', () => setState(GAME_STATES.MENU));
     document.getElementById('btn-levels-back')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+    document.getElementById('btn-credits')?.addEventListener('click', () => setState(GAME_STATES.CREDITS));
+    document.getElementById('btn-credits-back')?.addEventListener('click', () => setState(GAME_STATES.MENU));
+    document.getElementById('btn-menu-sound')?.addEventListener('click', () => {
+      if (!window.HorologyAudio) return;
+      const isOn = window.HorologyAudio.toggle();
+      const label = isOn ? 'Sound: ON' : 'Sound: OFF';
+      const menuBtn = document.getElementById('btn-menu-sound');
+      const hudBtn = document.getElementById('btn-sound-toggle');
+      if (menuBtn) menuBtn.textContent = label;
+      if (hudBtn) hudBtn.textContent = label;
+    });
     document.getElementById('btn-pause')?.addEventListener('click', () => setState(GAME_STATES.MENU));
     document.getElementById('btn-reset-level')?.addEventListener('click', () => {
       startLevel(getState().activeLevel);
@@ -224,8 +244,11 @@
     document.getElementById('btn-sound-toggle')?.addEventListener('click', () => {
       if (!window.HorologyAudio) return;
       const isOn = window.HorologyAudio.toggle();
+      const label = isOn ? 'Sound: ON' : 'Sound: OFF';
       const btn = document.getElementById('btn-sound-toggle');
-      if (btn) btn.textContent = isOn ? 'Sound: ON' : 'Sound: OFF';
+      const menuBtn = document.getElementById('btn-menu-sound');
+      if (btn) btn.textContent = label;
+      if (menuBtn) menuBtn.textContent = label;
     });
 
     document.querySelectorAll('.btn-select-level').forEach((btn) => {
