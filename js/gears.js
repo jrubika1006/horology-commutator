@@ -14,6 +14,13 @@
     { id: 'gear-se', type: 'gear', ox: 0.38, oy: 0.32, radiusFactor: 0.22, teeth: 18, speed: 0.6, direction: -1, angle: 0.4, palette: 'gold' },
   ];
 
+  const level2Components = [
+    { id: 'aux-rotor-l2', type: 'rotor', ox: 0, oy: 0.42, radiusFactor: 0.22, blades: 3, speed: 1.05, direction: -1, angle: 0.5, palette: 'copper' },
+    { id: 'gear-l2-n', type: 'gear', ox: 0, oy: -0.48, radiusFactor: 0.14, teeth: 10, speed: 1.4, direction: 1, angle: 0.1, palette: 'steel' },
+    { id: 'gear-l2-w', type: 'gear', ox: -0.56, oy: 0.04, radiusFactor: 0.13, teeth: 10, speed: 1.5, direction: -1, angle: 0.8, palette: 'gold' },
+    { id: 'gear-l2-e', type: 'gear', ox: 0.56, oy: 0.04, radiusFactor: 0.13, teeth: 10, speed: 1.5, direction: 1, angle: 0.3, palette: 'bronze' },
+  ];
+
   function drawGear(ctx, x, y, outerRadius, teeth, rotation, colors) {
     const innerRadius = outerRadius * 0.82;
     const hubRadius = outerRadius * 0.28;
@@ -112,15 +119,25 @@
   }
 
   function update(dt) {
+    const isLevel2 = window.HorologyState && window.HorologyState.getState().activeLevel === 2;
+    const speedMult = isLevel2 ? 1.35 : 1.0;
+
     for (let i = 0; i < components.length; i += 1) {
       const item = components[i];
-      item.angle = (item.angle + item.speed * item.direction * dt) % (Math.PI * 2);
+      item.angle = (item.angle + item.speed * speedMult * item.direction * dt) % (Math.PI * 2);
+    }
+
+    if (isLevel2) {
+      for (let i = 0; i < level2Components.length; i += 1) {
+        const item = level2Components[i];
+        item.angle = (item.angle + item.speed * item.direction * dt) % (Math.PI * 2);
+      }
     }
   }
 
-  function render(ctx, cx, cy, watchRadius) {
-    for (let i = 0; i < components.length; i += 1) {
-      const item = components[i];
+  function renderList(ctx, cx, cy, watchRadius, list) {
+    for (let i = 0; i < list.length; i += 1) {
+      const item = list[i];
       const x = cx + item.ox * watchRadius;
       const y = cy + item.oy * watchRadius;
       const r = item.radiusFactor * watchRadius;
@@ -131,6 +148,14 @@
       } else {
         drawGear(ctx, x, y, r, item.teeth, item.angle, colors);
       }
+    }
+  }
+
+  function render(ctx, cx, cy, watchRadius) {
+    renderList(ctx, cx, cy, watchRadius, components);
+    const isLevel2 = window.HorologyState && window.HorologyState.getState().activeLevel === 2;
+    if (isLevel2) {
+      renderList(ctx, cx, cy, watchRadius, level2Components);
     }
   }
 

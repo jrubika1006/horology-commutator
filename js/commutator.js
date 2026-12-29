@@ -142,6 +142,10 @@
   }
 
   function render(ctx, cx, cy, watchRadius) {
+    const isLevel2 = window.HorologyState && window.HorologyState.getState().activeLevel === 2;
+    commutator.nodes[0].angle = isLevel2 ? -Math.PI * 0.82 : -Math.PI * 0.72;
+    commutator.nodes[1].angle = isLevel2 ? -Math.PI * 0.18 : -Math.PI * 0.28;
+
     const ringRadius = watchRadius * 0.56;
 
     // Draw escapement-pallet mechanism
