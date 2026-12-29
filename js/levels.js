@@ -19,11 +19,14 @@
   const levelRuntime = {
     activeLevel: 1,
     survivalTime: 0,
+    disconnectTimer: 0,
+    maxDisconnectSec: 3.0,
   };
 
   function reset(levelNumber) {
     levelRuntime.activeLevel = levelNumber === 2 ? 2 : 1;
     levelRuntime.survivalTime = 0;
+    levelRuntime.disconnectTimer = 0;
   }
 
   function getConfig() {
@@ -39,12 +42,25 @@
     const isFlowing = window.HorologyCommutator.isCircuitActive();
 
     if (isFlowing) {
+      levelRuntime.disconnectTimer = 0;
       levelRuntime.survivalTime = Math.min(config.targetSurvivalSec, levelRuntime.survivalTime + dt);
+      state.score += 15 * dt;
+    } else {
+      levelRuntime.disconnectTimer += dt;
+      if (levelRuntime.disconnectTimer > levelRuntime.maxDisconnectSec) {
+        window.HorologyState.setState(window.HorologyState.GAME_STATES.GAME_OVER);
+        return;
+      }
     }
 
+    state.timeRemaining = Math.max(0, config.targetSurvivalSec - levelRuntime.survivalTime);
     state.sync = (levelRuntime.survivalTime / config.targetSurvivalSec) * 100;
 
+    const hudTimer = document.getElementById('hud-timer');
+    const hudScore = document.getElementById('hud-score');
     const hudSync = document.getElementById('hud-sync');
+    if (hudTimer) hudTimer.textContent = `${Math.ceil(state.timeRemaining)}s`;
+    if (hudScore) hudScore.textContent = String(Math.floor(state.score));
     if (hudSync) hudSync.textContent = `${Math.round(state.sync)}%`;
 
     if (levelRuntime.survivalTime >= config.targetSurvivalSec) {
@@ -68,6 +84,17 @@
     ctx.beginPath();
     ctx.arc(0, 0, watchRadius * 0.96, -Math.PI / 2, -Math.PI / 2 + progress * Math.PI * 2);
     ctx.stroke();
+
+    if (levelRuntime.disconnectTimer > 0) {
+      ctx.font = 'bold 13px system-ui, -apple-system, sans-serif';
+      ctx.fillStyle = '#f59e0b';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `POWER LOSS: ${(levelRuntime.maxDisconnectSec - levelRuntime.disconnectTimer).toFixed(1)}s`,
+        0,
+        watchRadius * 0.85
+      );
+    }
     ctx.restore();
   }
 

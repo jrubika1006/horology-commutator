@@ -21,6 +21,8 @@
     actionsPerRotation: 5,
     actionsRemaining: 5,
     gravityIndex: 0,
+    score: 0,
+    timeRemaining: 60,
     tension: 100,
     sync: 0,
     listeners: new Set(),
@@ -51,6 +53,8 @@
       gameState.moves = 0;
       gameState.actionsRemaining = gameState.actionsPerRotation;
       gameState.gravityIndex = 0;
+      gameState.score = 0;
+      gameState.timeRemaining = 60;
       gameState.tension = 100;
       gameState.sync = 0;
     }
