@@ -85,6 +85,9 @@
     if (window.HorologyGravity) {
       window.HorologyGravity.update(dt);
     }
+    if (window.HorologyCoils) {
+      window.HorologyCoils.update(dt);
+    }
     if (window.HorologyLevels) {
       window.HorologyLevels.update(dt);
     }
@@ -109,6 +112,9 @@
     }
     if (window.HorologyGravity) {
       window.HorologyGravity.render(ctx, cx, cy, watchRadius);
+    }
+    if (window.HorologyCoils) {
+      window.HorologyCoils.render(ctx, cx, cy, watchRadius);
     }
     if (window.HorologyLevels) {
       window.HorologyLevels.render(ctx, cx, cy, watchRadius);
